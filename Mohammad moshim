@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #f5f7fa;
+            padding: 20px;
+            border-right: 1px solid #e0e6ed;
+        }
+        
+        .menu-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 8px;
+            background: white;
+            color: #2c3e50;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .menu-btn:hover {
+            background: #4b6cb7;
+            color: white;
+        }
+        
+        .menu-btn.active {
+            background: #4b6cb7;
+            color: white;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 2px rgba(75, 108, 183, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            background: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #3a5999;
+        }
+        
+        .btn-delete {
+            background: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .students-table th, .students-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .students-table th {
+            background-color: #4b6cb7;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .students-table tr:nth-child(even) {
+            background-color: #f8f9fb;
+        }
+        
+        .students-table tr:hover {
+            background-color: #eef2f7;
+        }
+        
+        .message {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #dce1e8;
+            border-radius: 8px 0 0 8px;
+            font-size: 16px;
+        }
+        
+        .search-box button {
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #f5f7fa;
+            color: #7a8599;
+            border-top: 1px solid #e0e6ed;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e6ed;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Student Management System</h1>
+            <p class="description">Manage student records efficiently</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <button class="menu-btn active" data-target="add-student">Add Student</button>
+                <button class="menu-btn" data-target="view-students">View Students</button>
+                <button class="menu-btn" data-target="search-student">Search Student</button>
+                <button class="menu-btn" data-target="update-student">Update Student</button>
+                <button class="menu-btn" data-target="delete-student">Delete Student</button>
+            </div>
+            
+            <div class="content">
+                <!-- Add Student Form -->
+                <div id="add-student" class="content-section">
+                    <h2>Add New Student</h2>
+                    <div class="form-group">
+                        <label for="roll-no">Roll No</label>
+                        <input type="number" id="roll-no" placeholder="Enter roll number">
+                    </div>
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" placeholder="Enter student name">
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" placeholder="Enter age">
+                    </div>
+                    <div class="form-group">
+                        <label for="course">Course</label>
+                        <input type="text" id="course" placeholder="Enter course">
+                    </div>
+                    <button class="btn" onclick="addStudent()">Add Student</button>
+                    <div id="add-message" class="message hidden"></div>
+                </div>
+                
+                <!-- View Students -->
+                <div id="view-students" class="content-section hidden">
+                    <h2>Student Records</h2>
+                    <div id="students-list">
+                        <table class="students-table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Course</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-table-body">
+                                <!-- Student data will be inserted here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="no-students" class="message hidden">
+                        No students found in the database.
+                    </div>
+                </div>
+                
+                <!-- Search Student -->
+                <div id="search-student" class="content-section hidden">
+                    <h2>Search Student</h2>
+                    <div class="search-box">
+                        <input type="number" id="search-roll" placeholder="Enter roll number to search">
+                        <button class="btn" onclick="searchStudent()">Search</button>
+                    </div>
+                    <div id="search-result" class="message hidden"></div>
+                </div>
+                
+                <!-- Update Student -->
+                <div id="update-student" class="content-section hidden">
+                    <h2>Update Student</h2>
+                    <div class="search-box">
+                        <input type="number" id="update-search-roll" placeholder="Enter roll number to update">
+                        <button class="btn" onclick="findStudentToUpdate()">Find Student</button>
+                    </div>
+                    <div id="update-form" class="hidden">
+                        <div class="form-group">
+                            <label for="update-name">Name</label>
+                            <input type="text" id="update-name">
+                        </div>
+                        <div class="form-group">
+                            <label for="update-age">Age</label>
+                            <input type="number" id="update-age">
+                        </div>
+                        <div class="form-group">
+                            <label for="update-course">Course</label>
+                            <input type="text" id="update-course">
+                        </div>
+                        <button class="btn" onclick="updateStudent()">Update Student</button>
+                    </div>
+                    <div id="update-message" class="message hidden"></div>
+                </div>
+                
+                <!-- Delete Student -->
+                <div id="delete-student" class="content-section hidden">
+                    <h2>Delete Student</h2>
+                    <div class="search-box">
+                        <input type="number" id="delete-roll" placeholder="Enter roll number to delete">
+                        <button class="btn btn-delete" onclick="deleteStudent()">Delete Student</button>
+                    </div>
+                    <div id="delete-message" class="message hidden"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Student Management System &copy; 2023 | Based on C code implementation</p>
+        </footer>
+    </div>
+
+    <script>
+        // Student data structure
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        const MAX_STUDENTS = 100;
+        
+        // Navigation
+        document.querySelectorAll('.menu-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const target = this.getAttribute('data-target');
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.add('hidden');
+                });
+                document.getElementById(target).classList.remove('hidden');
+                
+                // Refresh view if needed
+                if (target === 'view-students') {
+                    displayStudents();
+                }
+            });
+        });
+        
+        // Add Student
+        function addStudent() {
+            if (students.length >= MAX_STUDENTS) {
+                showMessage('add-message', 'Cannot add more students. Limit reached!', 'error');
+                return;
+            }
+            
+            const rollNo = document.getElementById('roll-no').value;
+            const name = document.getElementById('name').value;
+            const age = document.getElementById('age').value;
+            const course = document.getElementById('course').value;
+            
+            if (!rollNo || !name || !age || !course) {
+                showMessage('add-message', 'Please fill all fields!', 'error');
+                return;
+            }
+            
+            // Check if roll number already exists
+            if (students.some(student => student.roll_no === parseInt(rollNo))) {
+                showMessage('add-message', 'Student with this roll number already exists!', 'error');
+                return;
+            }
+            
+            const newStudent = {
+                roll_no: parseInt(rollNo),
+                name: name,
+                age: parseInt(age),
+                course: course
+            };
+            
+            students.push(newStudent);
+            saveStudents();
+            
+            // Clear form
+            document.getElementById('roll-no').value = '';
+            document.getElementById('name').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('course').value = '';
+            
+            showMessage('add-message', 'Student added successfully!', 'success');
+        }
+        
+        // Display Students
+        function displayStudents() {
+            const tableBody = document.getElementById('students-table-body');
+            const noStudents = document.getElementById('no-students');
+            
+            if (students.length === 0) {
+                tableBody.innerHTML = '';
+                noStudents.classList.remove('hidden');
+                return;
+            }
+            
+            noStudents.classList.add('hidden');
+            tableBody.innerHTML = '';
+            
+            students.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.roll_no}</td>
+                    <td>${student.name}</td>
+                    <td>${student.age}</td>
+                    <td>${student.course}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Search Student
+        function searchStudent() {
+            const rollNo = document.getElementById('search-roll').value;
+            const resultDiv = document.getElementById('search-result');
+            
+            if (!rollNo) {
+                showMessage('search-result', 'Please enter a roll number!', 'error');
+                return;
+            }
+            
+            const student = students.find(s => s.roll_no === parseInt(rollNo));
+            
+            if (student) {
+                resultDiv.innerHTML = `
+                    <strong>Student Found:</strong><br>
+                    Roll No: ${student.roll_no}<br>
+                    Name: ${student.name}<br>
+                    Age: ${student.age}<br>
+                    Course: ${student.course}
+                `;
+                resultDiv.className = 'message success';
+            } else {
+                showMessage('search-result', 'Student not found!', 'error');
+            }
+            
+            resultDiv.classList.remove('hidden');
+        }
+        
+        // Find Student to Update
+        function findStudentToUpdate() {
+            const rollNo = document.getElementById('update-search-roll').value;
+            const updateForm = document.getElementById('update-form');
+            const messageDiv = document.getElementById('update-message');
+            
+            if (!rollNo) {
+                showMessage('update-message', 'Please enter a roll number!', 'error');
+                return;
+            }
+            
+            const student = students.find(s => s.roll_no === parseInt(rollNo));
+            
+            if (student) {
+                document.getElementById('update-name').value = student.name;
+                document.getElementById('update-age').value = student.age;
+                document.getElementById('update-course').value = student.course;
+                updateForm.classList.remove('hidden');
+                messageDiv.classList.add('hidden');
+            } else {
+                updateForm.classList.add('hidden');
+                showMessage('update-message', 'Student not found!', 'error');
+            }
+        }
+        
+        // Update Student
+        function updateStudent() {
+            const rollNo = document.getElementById('update-search-roll').value;
+            const name = document.getElementById('update-name').value;
+            const age = document.getElementById('update-age').value;
+            const course = document.getElementById('update-course').value;
+            
+            if (!name || !age || !course) {
+                showMessage('update-message', 'Please fill all fields!', 'error');
+                return;
+            }
+            
+            const index = students.findIndex(s => s.roll_no === parseInt(rollNo));
+            
+            if (index !== -1) {
+                students[index].name = name;
+                students[index].age = parseInt(age);
+                students[index].course = course;
+                saveStudents();
+                
+                showMessage('update-message', 'Student updated successfully!', 'success');
+                document.getElementById('update-form').classList.add('hidden');
+            } else {
+                showMessage('update-message', 'Student not found!', 'error');
+            }
+        }
+        
+        // Delete Student
+        function deleteStudent() {
+            const rollNo = document.getElementById('delete-roll').value;
+            const messageDiv = document.getElementById('delete-message');
+            
+            if (!rollNo) {
+                showMessage('delete-message', 'Please enter a roll number!', 'error');
+                return;
+            }
+            
+            const index = students.findIndex(s => s.roll_no === parseInt(rollNo));
+            
+            if (index !== -1) {
+                students.splice(index, 1);
+                saveStudents();
+                document.getElementById('delete-roll').value = '';
+                showMessage('delete-message', 'Student deleted successfully!', 'success');
+            } else {
+                showMessage('delete-message', 'Student not found!', 'error');
+            }
+        }
+        
+        // Utility functions
+        function saveStudents() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+        
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = `message ${type}`;
+            element.classList.remove('hidden');
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                element.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Initialize
+        displayStudents();
+    </script>
+</body>
+</html>
